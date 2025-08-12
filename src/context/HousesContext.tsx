@@ -13,19 +13,35 @@ export type House = {
   id: string;
   title: string;
   price: number;
+  location: string;
   description: string;
-  imageUrl: string;
+  imageUrls: string[];
+  videoUrl?: string;
   likes: number;
   liked: boolean;
   favorited: boolean;
   comments: Comment[];
+  sold: boolean;
+  soldAt?: number;
 };
 
 export type NewHouseInput = {
   title: string;
   price: number;
+  location: string;
   description: string;
-  imageUrl: string;
+  imageUrls: string[];
+  videoUrl?: string;
+};
+
+export type EditHouseInput = {
+  id: string;
+  title: string;
+  price: number;
+  location: string;
+  description: string;
+  imageUrls: string[];
+  videoUrl?: string;
 };
 
 function formatPrice(n: number) {
@@ -37,34 +53,40 @@ const initialHouses: House[] = [
     id: crypto.randomUUID(),
     title: "Minimalist Modern Home",
     price: 725000,
+    location: "Downtown, City Center",
     description: "Bright, open floor plan with designer finishes and landscaped yard.",
-    imageUrl: house1,
+    imageUrls: [house1],
     likes: 12,
     liked: false,
     favorited: false,
     comments: [],
+    sold: false,
   },
   {
     id: crypto.randomUUID(),
     title: "Contemporary Suburban Retreat",
     price: 865000,
+    location: "Suburban Heights, Quiet Neighborhood",
     description: "Crisp lines, warm interiors, and a peaceful cul-de-sac location.",
-    imageUrl: house2,
+    imageUrls: [house2],
     likes: 8,
     liked: false,
     favorited: false,
     comments: [],
+    sold: false,
   },
   {
     id: crypto.randomUUID(),
     title: "Scandinavian Cottage",
     price: 489000,
+    location: "Riverside District, Nature Area",
     description: "Cozy charm meets modern comfort with abundant natural light.",
-    imageUrl: house3,
+    imageUrls: [house3],
     likes: 21,
     liked: false,
     favorited: false,
     comments: [],
+    sold: false,
   },
 ];
 
@@ -72,6 +94,9 @@ interface HousesContextValue {
   houses: House[];
   formatPrice: (n: number) => string;
   addHouse: (input: NewHouseInput) => void;
+  editHouse: (input: EditHouseInput) => void;
+  deleteHouse: (id: string) => void;
+  toggleSold: (id: string) => void;
   toggleLike: (id: string) => void;
   toggleFavorite: (id: string) => void;
   addComment: (id: string, text: string) => void;
@@ -88,15 +113,54 @@ export const HousesProvider = ({ children }: { children: ReactNode }) => {
         id: crypto.randomUUID(),
         title: input.title.trim(),
         price: input.price,
+        location: input.location.trim(),
         description: input.description.trim(),
-        imageUrl: input.imageUrl,
+        imageUrls: input.imageUrls,
+        videoUrl: input.videoUrl,
         likes: 0,
         liked: false,
         favorited: false,
         comments: [],
+        sold: false,
       },
       ...prev,
     ]);
+  };
+
+  const editHouse = (input: EditHouseInput) => {
+    setHouses((prev) =>
+      prev.map((h) =>
+        h.id === input.id
+          ? {
+              ...h,
+              title: input.title.trim(),
+              price: input.price,
+              location: input.location.trim(),
+              description: input.description.trim(),
+              imageUrls: input.imageUrls,
+              videoUrl: input.videoUrl,
+            }
+          : h
+      )
+    );
+  };
+
+  const deleteHouse = (id: string) => {
+    setHouses((prev) => prev.filter((h) => h.id !== id));
+  };
+
+  const toggleSold = (id: string) => {
+    setHouses((prev) =>
+      prev.map((h) =>
+        h.id === id
+          ? {
+              ...h,
+              sold: !h.sold,
+              soldAt: !h.sold ? Date.now() : undefined,
+            }
+          : h
+      )
+    );
   };
 
   const toggleLike = (id: string) => {
@@ -136,7 +200,7 @@ export const HousesProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const value: HousesContextValue = useMemo(
-    () => ({ houses, addHouse, toggleLike, toggleFavorite, addComment, formatPrice }),
+    () => ({ houses, addHouse, editHouse, deleteHouse, toggleSold, toggleLike, toggleFavorite, addComment, formatPrice }),
     [houses]
   );
 

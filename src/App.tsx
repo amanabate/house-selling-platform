@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Header from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { HousesProvider } from "@/context/HousesContext";
 import Admin from "@/pages/Admin";
 
@@ -25,6 +26,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <Footer />
         </HousesProvider>
       </BrowserRouter>
     </TooltipProvider>
