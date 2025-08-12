@@ -14,7 +14,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/floatPanel";
 import { Badge } from "@/components/ui/badge";
 
 interface SearchFilters {
